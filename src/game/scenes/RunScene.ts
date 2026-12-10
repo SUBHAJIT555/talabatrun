@@ -13,7 +13,7 @@ import {
   healthyForPet,
   type FoodName,
 } from "@/game/config/rules";
-import { himalayaAsset, qualifyScore } from "@/lib/himalaya";
+import { himalayaAsset } from "@/lib/himalaya";
 
 const S = RENDER_SCALE;
 const WIDTH = 540 * S;
@@ -22,7 +22,6 @@ const HEIGHT = 960 * S;
 const HUD_INK = "#1F4D3A";
 const HUD_CREAM = 0xfff8ee;
 const HUD_TEAL = 0x065553;
-const HUD_ORANGE = 0xf36c00;
 const HUD_SHADOW = 0x143c28;
 
 type FoodItem = {
@@ -67,7 +66,6 @@ export class RunScene extends Phaser.Scene {
   private healthyFoods = healthyForPet("dog");
   private scoreText!: Phaser.GameObjects.Text;
   private timeText!: Phaser.GameObjects.Text;
-  private qualifyText!: Phaser.GameObjects.Text;
   private healthyCount = 0;
   private junkCount = 0;
   private spawnGuideLine!: Phaser.GameObjects.Rectangle;
@@ -211,11 +209,9 @@ export class RunScene extends Phaser.Scene {
   private buildTopHud() {
     const y = 34 * S;
     const sideW = 118 * S;
-    const midW = 128 * S;
     const h = 42 * S;
     const padX = 16 * S;
     const leftX = padX + sideW / 2;
-    const midX = WIDTH / 2;
     const rightX = WIDTH - padX - sideW / 2;
 
     const drawPill = (x: number, w: number, fill: number) => {
@@ -225,10 +221,8 @@ export class RunScene extends Phaser.Scene {
       g.fillRoundedRect(x - w / 2, y - h / 2 + 2.2 * S, w, h, r);
       g.fillStyle(fill, 1);
       g.fillRoundedRect(x - w / 2, y - h / 2, w, h, r);
-      if (fill !== HUD_ORANGE) {
-        g.lineStyle(2 * S, HUD_TEAL, 0.14);
-        g.strokeRoundedRect(x - w / 2, y - h / 2, w, h, r);
-      }
+      g.lineStyle(2 * S, HUD_TEAL, 0.14);
+      g.strokeRoundedRect(x - w / 2, y - h / 2, w, h, r);
     };
 
     const labelStyle = (color: string): Phaser.Types.GameObjects.Text.TextStyle => ({
@@ -247,13 +241,6 @@ export class RunScene extends Phaser.Scene {
     drawPill(leftX, sideW, HUD_CREAM);
     this.add.text(leftX, y - 10 * S, "Score", labelStyle(HUD_INK)).setOrigin(0.5).setDepth(81);
     this.scoreText = this.add.text(leftX, y + 9 * S, "0", numberStyle(HUD_INK)).setOrigin(0.5).setDepth(81);
-
-    drawPill(midX, midW, HUD_ORANGE);
-    this.add.text(midX, y - 10 * S, "Qualify", labelStyle("#FFFFFF")).setOrigin(0.5).setDepth(81);
-    this.qualifyText = this.add
-      .text(midX, y + 9 * S, String(qualifyScore()), numberStyle("#FFFFFF"))
-      .setOrigin(0.5)
-      .setDepth(81);
 
     drawPill(rightX, sideW, HUD_CREAM);
     this.add.text(rightX, y - 10 * S, "Time", labelStyle(HUD_INK)).setOrigin(0.5).setDepth(81);
