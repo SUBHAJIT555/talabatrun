@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Talabat Run",
-  description: "Portrait event runner game",
+  title: "Healthy Paws Challenge",
+  description: "Himalaya Animal Health event game",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

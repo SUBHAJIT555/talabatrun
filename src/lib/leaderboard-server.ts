@@ -10,18 +10,30 @@ function configured() {
 export async function submitScoreAction(input: ScoreSubmission): Promise<boolean> {
   if (!configured()) return false;
   const name = input.name.trim();
-  if (!name || name.length > 24 || !Number.isFinite(input.score)) return false;
+  const score = Math.round(Number(input.score));
+  const healthy = Math.max(0, Math.round(Number(input.healthy) || 0));
+  const junk = Math.max(0, Math.round(Number(input.junk) || 0));
+  if (!name || name.length > 24 || !Number.isFinite(score) || score < 0) return false;
+  const phone = (input.phone ?? "").replace(/\D/g, "");
+  const pet = input.pet === "dog" || input.pet === "cat" ? input.pet : null;
   try {
     const supabase = await createClient();
     const { error } = await supabase.rpc("submit_score", {
       player_name: name,
-      player_score: input.score,
-      player_healthy: input.healthy,
-      player_junk: input.junk,
+      player_score: score,
+      player_healthy: healthy,
+      player_junk: junk,
       run_id: input.runId,
+      player_phone: phone || null,
+      player_pet: pet,
     });
-    return !error;
-  } catch {
+    if (error) {
+      console.error("[submit_score]", error.message, { name, score, phone, pet });
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error("[submit_score] failed", error);
     return false;
   }
 }

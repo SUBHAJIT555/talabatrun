@@ -4,105 +4,19 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Geist } from "next/font/google";
 import {
-  firstInitial,
   rankBoard,
   loadLeaderboard,
   submitScore,
   type RankedEntry,
 } from "@/lib/leaderboard";
+import { himalayaAsset } from "@/lib/himalaya";
 
 const geist = Geist({ subsets: ["latin"] });
-
-const logoSrc = "/images/talabatlogo.svg";
-const playSrc = "/images/home/Home_Start-01.svg";
-
-const ink = "#490B0E";
-
-const cards = {
-  1: {
-    bg: "/images/leaderboard/cards/Card%201_bg-01.svg",
-    icon: "/images/leaderboard/cards/Card%201_bg%20icon-01.svg",
-    drop: "0%",
-    shift: "0%",
-    letterTop: "39%",
-    letterSize: "54%",
-    nameTop: "74%",
-    scoreTop: "81.5%",
-    text: "text-white",
-    avatar: "#FFD56A",
-  },
-  2: {
-    bg: "/images/leaderboard/cards/Card%202_bg-01.svg",
-    icon: "/images/leaderboard/cards/Card%202_icon-01.svg",
-    drop: "7.2%",
-    shift: "18%",
-    letterTop: "41%",
-    letterSize: "44%",
-    nameTop: "70.5%",
-    scoreTop: "78%",
-    text: "text-[#490B0E]",
-    avatar: "#E4E7EE",
-  },
-  3: {
-    bg: "/images/leaderboard/cards/Card%203_bg-01.svg",
-    icon: "/images/leaderboard/cards/Card%203_icon-01.svg",
-    drop: "7.2%",
-    shift: "-18%",
-    letterTop: "40%",
-    letterSize: "44%",
-    nameTop: "70%",
-    scoreTop: "78%",
-    text: "text-[#490B0E]",
-    avatar: "#F0B48C",
-  },
-} as const;
+const ink = "#1F4D3A";
+const headerTeal = "#065553";
 
 function sameRider(a: string, b: string) {
   return a.trim().toLowerCase() === b.trim().toLowerCase();
-}
-
-function PodiumCard({ entry }: { entry: RankedEntry }) {
-  const place = entry.rank as 1 | 2 | 3;
-  const card = cards[place];
-
-  return (
-    <div
-      className="relative w-full"
-      style={{
-        transform: `translate(${card.shift}, ${card.drop})`,
-        filter:
-          "drop-shadow(0 10px 12px rgba(20, 6, 2, 0.62)) drop-shadow(0 0 18px rgba(255, 210, 120, 0.7))",
-      }}
-    >
-      <img src={card.bg} alt="" className="w-full" />
-      <div
-        className="absolute left-1/2 flex aspect-square -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[0.4cqh] border-white font-black"
-        style={{
-          top: card.letterTop,
-          width: card.letterSize,
-          color: ink,
-          fontSize: "2.6cqh",
-          backgroundColor: card.avatar,
-        }}
-        aria-hidden="true"
-      >
-        {firstInitial(entry.name)}
-      </div>
-      <img src={card.icon} alt="" className="pointer-events-none absolute inset-0 h-full w-full" />
-      <p
-        className={`absolute left-1/2 z-10 max-w-[86%] -translate-x-1/2 truncate text-center text-[1.45cqh] leading-none font-bold ${card.text}`}
-        style={{ top: card.nameTop }}
-      >
-        {entry.name.split(/\s+/)[0]}
-      </p>
-      <p
-        className={`absolute left-1/2 z-10 -translate-x-1/2 text-[2.15cqh] leading-none font-black ${card.text}`}
-        style={{ top: card.scoreTop }}
-      >
-        {entry.score}
-      </p>
-    </div>
-  );
 }
 
 export function LeaderboardScreen() {
@@ -116,6 +30,8 @@ export function LeaderboardScreen() {
     const storedScore = sessionStorage.getItem("rider-score");
     const runId = sessionStorage.getItem("rider-run");
     const pending = sessionStorage.getItem("rider-pending") === "1";
+    const phone = sessionStorage.getItem("rider-phone") ?? "";
+    const pet = sessionStorage.getItem("rider-pet") ?? "";
     setYou(name);
 
     void (async () => {
@@ -126,6 +42,8 @@ export function LeaderboardScreen() {
           healthy: Number(sessionStorage.getItem("rider-healthy") ?? 0),
           junk: Number(sessionStorage.getItem("rider-junk") ?? 0),
           runId,
+          phone,
+          pet,
         });
       }
       const entries = await loadLeaderboard();
@@ -139,7 +57,6 @@ export function LeaderboardScreen() {
     };
   }, []);
 
-  const podium = [2, 1, 3].map((rank) => board.find((entry) => entry.rank === rank) ?? null);
   const youEntry = board.find((entry) => you && sameRider(entry.name, you));
   const pinYou = youEntry && youEntry.rank > 10 ? youEntry : null;
   const list = board.filter((entry) => entry.rank !== pinYou?.rank);
@@ -155,42 +72,44 @@ export function LeaderboardScreen() {
         }}
       >
         <img
-          src="/images/result/resultBG-clean.jpg"
+          src={himalayaAsset("BG_05-01.svg")}
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />
-        <div className="absolute inset-x-[6%] top-[1.4%] bottom-[2%] z-10 flex flex-col items-center">
-          <img src={logoSrc} alt="talabat" className="mt-[1cqh] w-[46%] shrink-0" />
+        <div className="absolute inset-x-[7%] top-[2%] bottom-[6.5%] z-10 flex flex-col items-center">
+          <img src={himalayaAsset("Himalaya Logo.svg")} alt="Himalaya Animal Health" className="w-[32%] shrink-0" />
+          <img
+            src={himalayaAsset("Leaderboard_score.svg")}
+            alt="Leaderboard"
+            className="mt-[0.8cqh] w-[56%] shrink-0"
+          />
 
-          <div className="mt-[0.6cqh] grid w-full shrink-0 grid-cols-3 items-end gap-0 pb-[1.6cqh]">
-            {podium.map((entry, index) =>
-              entry ? <PodiumCard key={entry.rank} entry={entry} /> : <div key={`empty-${index}`} />,
-            )}
-          </div>
-
-          <div className=" flex min-h-0 w-[84%] flex-1 flex-col overflow-hidden rounded-[1.6cqh] bg-white px-[8%] py-[1.2cqh] shadow-[0_8px_18px_rgba(73,11,14,0.08)]">
-
-            <div className="grid shrink-0 grid-cols-[16%_1fr_20%] px-[2%] pb-[0.7cqh] text-[1.4cqh] font-black">
-              <span>#</span>
+          <div className="mt-[1.4cqh] flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-[2.2cqh] bg-white shadow-[0_10px_24px_rgba(31,77,58,0.16)]">
+            <div
+              className="grid shrink-0 grid-cols-[22%_1fr_24%] items-center px-[5%] py-[1.35cqh] text-[1.6cqh] font-black text-white"
+              style={{ backgroundColor: headerTeal }}
+            >
+              <span>Rank</span>
               <span>Name</span>
               <span className="text-right">Score</span>
             </div>
+
             <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {!ready ? null : board.length === 0 ? (
-                <p className="py-[2cqh] text-center text-[1.6cqh] font-bold">No scores yet</p>
+                <p className="py-[3cqh] text-center text-[1.7cqh] font-bold opacity-60">No scores yet</p>
               ) : (
-                <ul className="flex flex-col gap-[0.25cqh]">
-                  {list.map((entry) => (
-                    <Row key={entry.rank} entry={entry} you={you} />
+                <ul className="flex flex-col">
+                  {list.map((entry, index) => (
+                    <Row key={entry.rank} entry={entry} you={you} alt={index % 2 === 1} />
                   ))}
                 </ul>
               )}
             </div>
-            {pinYou ? <Row entry={pinYou} you={you} /> : null}
+            {pinYou ? <Row entry={pinYou} you={you} alt pinned /> : null}
           </div>
 
-          <Link href="/" className="mt-[1.4cqh] block w-[92%] shrink-0">
-            <img src={playSrc} alt="Start" className="w-full" />
+          <Link href="/" className="mt-[1.2cqh] block w-[92%] shrink-0 pb-[0.4cqh]">
+            <img src={himalayaAsset("Play Again.svg")} alt="Play Again" className="w-full" />
           </Link>
         </div>
       </section>
@@ -198,16 +117,37 @@ export function LeaderboardScreen() {
   );
 }
 
-function Row({ entry, you }: { entry: RankedEntry; you: string }) {
+function RankCell({ rank }: { rank: number }) {
+  if (rank >= 1 && rank <= 3) {
+    const medal = rank === 1 ? "hud-1-sm.png" : rank === 2 ? "hud-2-sm.png" : "hud-3-sm.png";
+    return <img src={himalayaAsset(medal)} alt={`${rank}`} className="h-[3.4cqh] w-[3.4cqh] object-contain" />;
+  }
+  return <span className="text-[1.9cqh] font-black">{rank}</span>;
+}
+
+function Row({
+  entry,
+  you,
+  alt = false,
+  pinned = false,
+}: {
+  entry: RankedEntry;
+  you: string;
+  alt?: boolean;
+  pinned?: boolean;
+}) {
   const isYou = Boolean(you) && sameRider(entry.name, you);
   return (
     <li
-      className={`grid grid-cols-[16%_1fr_20%] items-center rounded-lg px-[2%] py-[0.7cqh] text-[1.65cqh] font-bold ring-1 ring-inset ring-gray-200 ${isYou ? "bg-[#C6F54A] font-black" : ""
-        }`}
+      className={`grid grid-cols-[22%_1fr_24%] items-center px-[5%] py-[1.35cqh] text-[1.85cqh] font-bold ${
+        isYou ? "bg-[#C6F54A] font-black" : alt ? "bg-[#F7F1E8]" : "bg-white"
+      } ${pinned ? "border-t border-[#E6E0D6]" : ""}`}
     >
-      <span>{isYou ? `#${entry.rank}` : entry.rank}</span>
+      <span className="flex items-center">
+        <RankCell rank={entry.rank} />
+      </span>
       <span className="truncate">{isYou ? "You" : entry.name}</span>
-      <span className="text-right">{entry.score}</span>
+      <span className="text-right font-black">{entry.score}</span>
     </li>
   );
 }

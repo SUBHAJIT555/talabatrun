@@ -2,10 +2,7 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-
-const logoSrc = "/images/talabatlogo.svg";
-const startSrc = "/images/home/Home_Start-01.svg";
-const leaderboardSrc = "/images/home/Home_Leadersboard-01.svg";
+import { himalayaAsset } from "@/lib/himalaya";
 
 export function HomeScreen() {
   const reduce = useReducedMotion();
@@ -21,30 +18,32 @@ export function HomeScreen() {
         }}
       >
         <img
-          src="/images/home/homepageBG-noburj.jpg"
+          src={himalayaAsset("BG_01-01.svg")}
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[34%] bg-linear-to-b from-white/75 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[28%] bg-linear-to-t from-black/35 to-transparent" />
-        <img
-          src={logoSrc}
-          alt="talabat"
-          className="absolute top-[5%] left-1/2 z-20 w-[52%] -translate-x-1/2"
-        />
 
-        <div className="absolute inset-x-[9%] bottom-[6%] z-30 flex flex-col items-center gap-[1.2cqh]">
+        <div className="absolute inset-x-[8%] top-[4%] z-10 flex flex-col items-center">
+          <img src={himalayaAsset("Himalaya Logo.svg")} alt="Himalaya Animal Health" className="w-[42%]" />
+          <img
+            src={himalayaAsset("Game Logo-01.svg")}
+            alt="Healthy Paws Challenge"
+            className="mt-[2.4cqh] w-[72%]"
+          />
+        </div>
+
+        <div className="absolute inset-x-[10%] bottom-[7%] z-20 flex flex-col items-center gap-[1.4cqh]">
           <motion.div
             className="w-full"
             animate={reduce ? undefined : { scale: [1, 1.03, 1] }}
             transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
           >
             <Link href="/register" className="block">
-              <img src={startSrc} alt="Start" className="w-full" />
+              <img src={himalayaAsset("Home B_01.svg")} alt="Start" className="w-full" />
             </Link>
           </motion.div>
-          <Link href="/leaderboard" className="block w-[90%]">
-            <img src={leaderboardSrc} alt="Leaderboard" className="w-full" />
+          <Link href="/leaderboard" className="block w-[92%]">
+            <img src={himalayaAsset("Home B_02.svg")} alt="Leaderboard" className="w-full" />
           </Link>
         </div>
       </section>

@@ -13,8 +13,11 @@ export function createGame(
     height: 960 * RENDER_SCALE,
     backgroundColor: "#000000",
     transparent: true,
+    dom: {
+      createContainer: true,
+    },
     scale: {
-      mode: Phaser.Scale.FIT,
+      mode: Phaser.Scale.ENVELOP,
       autoCenter: Phaser.Scale.CENTER_BOTH,
     },
     render: {

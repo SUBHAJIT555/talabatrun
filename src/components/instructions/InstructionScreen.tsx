@@ -2,28 +2,7 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-
-const backgroundSrc = "/images/registration/registrationpageBG-empty.jpg";
-const brandLogoSrc = "/images/talabatlogo.svg";
-const headingSrc = "/images/registration/Page%203%20_%20How%20to%20play-01.svg";
-
-const rules = [
-  {
-    src: "/images/instruction/Page%203%20_%20Rule%201.svg",
-    alt: "Collecting good food, plus 10 points",
-  },
-  {
-    src: "/images/instruction/Page%203%20_%20Rule%202.svg",
-    alt: "Collecting junk food, minus 5 points",
-  },
-  {
-    src: "/images/instruction/Page%203%20_%20Rule%203.svg",
-    alt: "You have 60 seconds to get the highest score",
-  },
-];
-
-const joystickSrc = "/images/instruction/Page%203%20_%20Rule%204.svg";
-const playSrc = "/images/registration/Page%203%20_%20Play-01.svg";
+import { himalayaAsset } from "@/lib/himalaya";
 
 export function InstructionScreen() {
   const reduce = useReducedMotion();
@@ -38,35 +17,54 @@ export function InstructionScreen() {
           height: "min(100dvh, calc(100vw * 16 / 9))",
         }}
       >
-        <img src={backgroundSrc} alt="" className="absolute inset-0 h-full w-full object-cover" />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[42%] bg-linear-to-b from-white/45 to-transparent" />
+        <img
+          src={himalayaAsset("BG_03-01.svg")}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover"
+        />
 
-        <div className="absolute inset-x-[8%] top-[3%] z-10 flex flex-col items-center">
-          <img src={brandLogoSrc} alt="talabat" className="w-[40%]" />
-
-          <h1 className="mt-[2.4cqh] w-[82%]">
-            <img src={headingSrc} alt="How to Play" className="w-full" />
-          </h1>
-
-          <div className="mt-[2.2cqh] flex w-[94%] flex-col gap-[1.2cqh]">
-            {rules.map((rule) => (
-              <img key={rule.alt} src={rule.src} alt={rule.alt} className="w-full" />
-            ))}
-          </div>
-
+        <div className="absolute inset-x-[7%] top-[2.5%] bottom-[6.5%] z-10 flex flex-col items-center">
           <img
-            src={joystickSrc}
-            alt="Use the joystick to move left and right"
-            className="mt-[1.8cqh] w-[86%]"
+            src={himalayaAsset("Himalaya Logo.svg")}
+            alt="Himalaya Animal Health"
+            className="w-[32%] shrink-0"
+          />
+          <img
+            src={himalayaAsset("How to Play.svg")}
+            alt="How to Play"
+            className="mt-[1cqh] w-[66%] shrink-0"
+          />
+          <img
+            src={himalayaAsset("Help Your pet stay.svg")}
+            alt="Help your pet stay healthy by choosing the right foods!"
+            className="mt-[0.8cqh] w-[80%] shrink-0"
           />
 
+          <div className="mt-[1cqh] flex min-h-0 w-[90%] flex-1 flex-col justify-evenly gap-[0.4cqh]">
+            <img
+              src={himalayaAsset("Instruction_01.svg")}
+              alt="Collect healthy pet foods for plus 10 points"
+              className="h-auto max-h-[18cqh] w-full object-contain"
+            />
+            <img
+              src={himalayaAsset("Instruction_02.svg")}
+              alt="Avoid unhealthy foods for minus 5 points"
+              className="h-auto max-h-[18cqh] w-full object-contain"
+            />
+            <img
+              src={himalayaAsset("Instruction_Time.svg")}
+              alt="You have 60 seconds to get the highest score"
+              className="h-auto max-h-[10cqh] w-full object-contain"
+            />
+          </div>
+
           <motion.div
-            className="mt-[2.8cqh] w-[62%]"
+            className="mt-[0.8cqh] w-[52%] shrink-0 pb-[0.5cqh]"
             animate={reduce ? undefined : { scale: [1, 1.03, 1] }}
             transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
           >
-            <Link href="/countdown" aria-label="Play" className="block">
-              <img src={playSrc} alt="Play" className="w-full" />
+            <Link href="/pet" aria-label="Play" className="block">
+              <img src={himalayaAsset("Play.svg")} alt="Play" className="w-full" />
             </Link>
           </motion.div>
         </div>

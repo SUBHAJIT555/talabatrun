@@ -3,14 +3,13 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-
-const backgroundSrc = "/images/countdown/gamecoundownBG-noburj.jpg";
+import { himalayaAsset } from "@/lib/himalaya";
 
 const steps = [
-  { src: "/images/countdown/Page%204%20_%203.svg", alt: "3", width: "46%" },
-  { src: "/images/countdown/Page%204%20_%202.svg", alt: "2", width: "46%" },
-  { src: "/images/countdown/Page%204%20_%201.svg", alt: "1", width: "46%" },
-  { src: "/images/countdown/Page%204%20_%20Go-01.svg", alt: "Go", width: "72%" },
+  { src: himalayaAsset("Count 3.svg"), alt: "3", width: "46%" },
+  { src: himalayaAsset("Count 2.svg"), alt: "2", width: "46%" },
+  { src: himalayaAsset("Count 1.svg"), alt: "1", width: "46%" },
+  { src: himalayaAsset("Go.svg"), alt: "Go", width: "72%" },
 ];
 
 const stepMs = 1000;
@@ -64,7 +63,11 @@ export function CountdownScreen() {
           height: "min(100dvh, calc(100vw * 16 / 9))",
         }}
       >
-        <img src={backgroundSrc} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <img
+          src={himalayaAsset("Count BG.svg")}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover"
+        />
 
         <div className="absolute inset-0 z-10 flex items-center justify-center" aria-live="assertive">
           <AnimatePresence mode="wait">

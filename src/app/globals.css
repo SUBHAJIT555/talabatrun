@@ -40,3 +40,16 @@ body {
     transform: translateX(-0.5cqw);
   }
 }
+
+@keyframes product-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.product-marquee-track {
+  animation: product-marquee 28s linear infinite;
+}

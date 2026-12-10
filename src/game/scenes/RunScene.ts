@@ -6,11 +6,24 @@ import {
   RENDER_SCALE,
   SCORE_FEEDBACK_CONFIG,
 } from "@/game/config/animation";
-import { GAME_RULES, HEALTHY, JUNK, type FoodName } from "@/game/config/rules";
+import {
+  ALL_FOODS,
+  GAME_RULES,
+  JUNK,
+  healthyForPet,
+  type FoodName,
+} from "@/game/config/rules";
+import { himalayaAsset, qualifyScore } from "@/lib/himalaya";
 
 const S = RENDER_SCALE;
 const WIDTH = 540 * S;
 const HEIGHT = 960 * S;
+
+const HUD_INK = "#1F4D3A";
+const HUD_CREAM = 0xfff8ee;
+const HUD_TEAL = 0x065553;
+const HUD_ORANGE = 0xf36c00;
+const HUD_SHADOW = 0x143c28;
 
 type FoodItem = {
   sprite: Phaser.GameObjects.Image;
@@ -23,16 +36,14 @@ type FoodItem = {
   active: boolean;
 };
 
-const RIDER_W = 122 * S;
-const RIDER_H = 214 * S;
-const RIDER_Y = HEIGHT * 0.95;
+const RIDER_SIZE = 168 * S;
 /** Collect on the open road in front of the bike, before food overlaps the rider. */
 const PICKUP_DEPTH = 0.7;
 const GUIDE_DEPTH = 55;
 
 export class RunScene extends Phaser.Scene {
   private world!: Phaser.GameObjects.Container;
-  private rider!: Phaser.GameObjects.Image;
+  private rider!: Phaser.GameObjects.DOMElement;
   private riderShadow!: Phaser.GameObjects.Image;
   private riderBaseScaleX = 1;
   private riderBaseScaleY = 1;
@@ -52,8 +63,11 @@ export class RunScene extends Phaser.Scene {
   private spawnIn = 0.8;
   private ended = false;
   private stickHeld = false;
+  private pet: "dog" | "cat" = "dog";
+  private healthyFoods = healthyForPet("dog");
   private scoreText!: Phaser.GameObjects.Text;
   private timeText!: Phaser.GameObjects.Text;
+  private qualifyText!: Phaser.GameObjects.Text;
   private healthyCount = 0;
   private junkCount = 0;
   private spawnGuideLine!: Phaser.GameObjects.Rectangle;
@@ -68,13 +82,12 @@ export class RunScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.image("rider", "/images/game/rider.png");
-    this.load.image("hud-score", "/images/game/hud-score.png");
-    this.load.image("hud-time", "/images/game/hud-time.png");
+    this.pet = sessionStorage.getItem("rider-pet") === "cat" ? "cat" : "dog";
+    this.healthyFoods = healthyForPet(this.pet);
     this.load.image("pop-plus", "/images/game/pop-plus.png");
     this.load.image("pop-minus", "/images/game/pop-minus.png");
-    for (const food of [...HEALTHY, ...JUNK]) {
-      this.load.image(food.id, encodeURI(food.file));
+    for (const food of ALL_FOODS) {
+      this.load.image(food.id, food.file);
     }
     this.load.audio("sfx-good", "/sounds/game/good.ogg");
     this.load.audio("sfx-bad", "/sounds/game/bad.wav");
@@ -90,7 +103,7 @@ export class RunScene extends Phaser.Scene {
       const shadow = this.add.image(WIDTH / 2, spawnY, "ground-shadow");
       shadow.setVisible(false);
       shadow.setOrigin(0.5, 0.5);
-      const sprite = this.add.image(WIDTH / 2, spawnY, HEALTHY[0].id);
+      const sprite = this.add.image(WIDTH / 2, spawnY, this.healthyFoods[0].id);
       sprite.setVisible(false);
       this.world.add([shadow, sprite]);
       this.foods.push({
@@ -112,13 +125,27 @@ export class RunScene extends Phaser.Scene {
     this.riderShadow.setDisplaySize(134 * S, 28 * S);
     this.world.add(this.riderShadow);
 
-    this.rider = this.add.image(this.riderLaneX(1), this.riderY(), "rider");
-    this.rider.setDisplaySize(RIDER_W, RIDER_H);
+    const petGif =
+      this.pet === "cat"
+        ? himalayaAsset("Tabby Cat Running Animation.gif")
+        : himalayaAsset("Golden Retriever Running Cycle.gif");
+    const petImg = document.createElement("img");
+    petImg.src = petGif;
+    petImg.alt = "";
+    petImg.draggable = false;
+    petImg.style.width = `${RIDER_SIZE}px`;
+    petImg.style.height = `${RIDER_SIZE}px`;
+    petImg.style.objectFit = "contain";
+    petImg.style.pointerEvents = "none";
+    petImg.style.userSelect = "none";
+    petImg.style.display = "block";
+
+    // DOM GIF so the running cycle animates (Phaser Image only shows frame 1).
+    this.rider = this.add.dom(this.riderLaneX(1), this.riderY(), petImg);
     this.rider.setOrigin(0.5, 0.92);
     this.rider.setDepth(30);
     this.riderBaseScaleX = this.rider.scaleX;
     this.riderBaseScaleY = this.rider.scaleY;
-    this.world.add(this.rider);
 
     this.glow = this.add.circle(0, 0, 28 * S, 0xc6f54a, 0.7).setVisible(false).setDepth(74);
     this.hitFlash = this.add
@@ -128,17 +155,7 @@ export class RunScene extends Phaser.Scene {
       this.sparks.push(this.add.circle(0, 0, 5 * S, 0xffffff, 1).setVisible(false).setDepth(76));
     }
 
-    this.add.image(78 * S, 58 * S, "hud-score").setDisplaySize(132 * S, 110 * S).setDepth(80);
-    this.add.image(WIDTH - 96 * S, 58 * S, "hud-time").setDisplaySize(168 * S, 104 * S).setDepth(80);
-
-    const numberStyle: Phaser.Types.GameObjects.Text.TextStyle = {
-      fontFamily: "Arial, sans-serif",
-      fontSize: `${28 * S}px`,
-      fontStyle: "bold",
-      color: "#490B0E",
-    };
-    this.scoreText = this.add.text(78 * S, 78 * S, "0", numberStyle).setOrigin(0.5).setDepth(81);
-    this.timeText = this.add.text(WIDTH - 78 * S, 74 * S, "60", numberStyle).setOrigin(0.5).setDepth(81);
+    this.buildTopHud();
 
     this.createGuides();
 
@@ -163,10 +180,9 @@ export class RunScene extends Phaser.Scene {
     this.timeText.setText(String(Math.ceil(this.timeLeft)));
     this.readStick();
 
-    const bob = Math.sin(this.elapsed * 13) * 5 * S;
-    this.rider.y = this.riderY() + bob;
+    this.rider.y = this.riderY();
     this.riderShadow.setPosition(this.rider.x, this.riderY() + 10 * S);
-    this.riderShadow.setDisplaySize(140 * S + bob * 1.2, 28 * S);
+    this.riderShadow.setDisplaySize(140 * S, 28 * S);
     if (!this.punching) {
       this.rider.setScale(this.riderBaseScaleX, this.riderBaseScaleY);
     }
@@ -190,6 +206,61 @@ export class RunScene extends Phaser.Scene {
     this.syncGuides();
 
     if (this.timeLeft <= 0) this.finish();
+  }
+
+  private buildTopHud() {
+    const y = 34 * S;
+    const sideW = 118 * S;
+    const midW = 128 * S;
+    const h = 42 * S;
+    const padX = 16 * S;
+    const leftX = padX + sideW / 2;
+    const midX = WIDTH / 2;
+    const rightX = WIDTH - padX - sideW / 2;
+
+    const drawPill = (x: number, w: number, fill: number) => {
+      const g = this.add.graphics().setDepth(80);
+      const r = h / 2;
+      g.fillStyle(HUD_SHADOW, 0.16);
+      g.fillRoundedRect(x - w / 2, y - h / 2 + 2.2 * S, w, h, r);
+      g.fillStyle(fill, 1);
+      g.fillRoundedRect(x - w / 2, y - h / 2, w, h, r);
+      if (fill !== HUD_ORANGE) {
+        g.lineStyle(2 * S, HUD_TEAL, 0.14);
+        g.strokeRoundedRect(x - w / 2, y - h / 2, w, h, r);
+      }
+    };
+
+    const labelStyle = (color: string): Phaser.Types.GameObjects.Text.TextStyle => ({
+      fontFamily: "Inter, Arial, sans-serif",
+      fontSize: `${10 * S}px`,
+      fontStyle: "800",
+      color,
+    });
+    const numberStyle = (color: string): Phaser.Types.GameObjects.Text.TextStyle => ({
+      fontFamily: "Inter, Arial, sans-serif",
+      fontSize: `${18 * S}px`,
+      fontStyle: "900",
+      color,
+    });
+
+    drawPill(leftX, sideW, HUD_CREAM);
+    this.add.text(leftX, y - 10 * S, "Score", labelStyle(HUD_INK)).setOrigin(0.5).setDepth(81);
+    this.scoreText = this.add.text(leftX, y + 9 * S, "0", numberStyle(HUD_INK)).setOrigin(0.5).setDepth(81);
+
+    drawPill(midX, midW, HUD_ORANGE);
+    this.add.text(midX, y - 10 * S, "Qualify", labelStyle("#FFFFFF")).setOrigin(0.5).setDepth(81);
+    this.qualifyText = this.add
+      .text(midX, y + 9 * S, String(qualifyScore()), numberStyle("#FFFFFF"))
+      .setOrigin(0.5)
+      .setDepth(81);
+
+    drawPill(rightX, sideW, HUD_CREAM);
+    this.add.text(rightX, y - 10 * S, "Time", labelStyle(HUD_INK)).setOrigin(0.5).setDepth(81);
+    this.timeText = this.add
+      .text(rightX, y + 9 * S, String(GAME_RULES.durationSeconds), numberStyle(HUD_INK))
+      .setOrigin(0.5)
+      .setDepth(81);
   }
 
   private createGuides() {
@@ -258,7 +329,7 @@ export class RunScene extends Phaser.Scene {
   }
 
   private riderY() {
-    return RIDER_Y;
+    return FOOD_LANE_CONFIG.riderY * S;
   }
 
   private shift(direction: number) {
@@ -289,8 +360,8 @@ export class RunScene extends Phaser.Scene {
   private bindKeys() {
     const onKey = (event: KeyboardEvent) => {
       if (event.repeat) return;
-      if (event.key === "ArrowLeft" || event.key === "a" || event.key === "A") this.shift(1);
-      if (event.key === "ArrowRight" || event.key === "d" || event.key === "D") this.shift(-1);
+      if (event.key === "ArrowLeft" || event.key === "a" || event.key === "A") this.shift(-1);
+      if (event.key === "ArrowRight" || event.key === "d" || event.key === "D") this.shift(1);
     };
     window.addEventListener("keydown", onKey);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -306,17 +377,17 @@ export class RunScene extends Phaser.Scene {
     }
     if (axis < -0.55 && !this.stickHeld) {
       this.stickHeld = true;
-      this.shift(1);
+      this.shift(-1);
     } else if (axis > 0.55 && !this.stickHeld) {
       this.stickHeld = true;
-      this.shift(-1);
+      this.shift(1);
     } else if (Math.abs(axis) < 0.3) {
       this.stickHeld = false;
     }
   }
 
   private pickFood(kind: "healthy" | "junk"): FoodName {
-    const list = kind === "healthy" ? HEALTHY : JUNK;
+    const list = kind === "healthy" ? this.healthyFoods : JUNK;
     return list[Phaser.Math.Between(0, list.length - 1)].id;
   }
 
@@ -524,7 +595,7 @@ export class RunScene extends Phaser.Scene {
   }
 
   private bakeFoodTextures() {
-    for (const food of [...HEALTHY, ...JUNK]) {
+    for (const food of ALL_FOODS) {
       if (!this.textures.exists(food.id)) continue;
       const image = this.textures.get(food.id).getSourceImage() as HTMLImageElement;
       const width = image.naturalWidth || image.width;
