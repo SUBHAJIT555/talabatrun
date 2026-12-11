@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { didQualify, himalayaAsset, prizeArt } from "@/lib/himalaya";
+import { didQualify, himalayaAsset, prizeArt, prizeLabel } from "@/lib/himalaya";
 
 const confettiColors = ["#F36C00", "#FFD56A", "#7BC67E", "#FFFFFF", "#FF8A3D", "#5EC8FF", "#FF5FA2", "#C6F54A"];
-/** 100+ congrats overlay — closes only, no redirect. */
+/** Bronze+ congrats overlay — closes only, no redirect. */
 const awardSeconds = 5;
 /** Result screen visible, then auto leaderboard. */
 const resultSeconds = 10;
@@ -93,7 +93,7 @@ export default function ResultPage() {
 
           <img
             src={prizeArt(score)}
-            alt={qualified ? "Gold Prize" : "No prize"}
+            alt={prizeLabel(score)}
             className="mt-[1cqh] w-[58%] shrink-0"
           />
 
@@ -110,14 +110,11 @@ export default function ResultPage() {
         {showAward ? (
           <div className="absolute inset-0 z-50 flex items-center justify-center bg-[#0B2A1C]/60 px-[8%] backdrop-blur-[3px]">
             <div className="w-full rounded-[2.4cqh] bg-[#FFF8EE] px-[6%] py-[3.5cqh] text-center shadow-[0_18px_40px_rgba(11,42,28,0.4)] ring-[0.35cqh] ring-[#F36C00]/4">
-              <img
-                src={himalayaAsset("Gold Prize.svg")}
-                alt="Gold Prize"
-                className="mx-auto w-[72%]"
-              />
+              <img src={prizeArt(score)} alt={prizeLabel(score)} className="mx-auto w-[72%]" />
               <p className="mt-[2.2cqh] text-[2.8cqh] leading-tight font-black break-words text-[#F36C00]">
                 Congratulations, {name}!
               </p>
+              <p className="mt-[0.8cqh] text-[2.1cqh] font-black text-[#065553]">{prizeLabel(score)}</p>
               <p className="mt-[1.2cqh] text-[1.85cqh] leading-snug font-semibold text-[#1F4D3A]">
                 You crossed the Healthy Paws award mark. A prize is waiting for you at the booth.
               </p>

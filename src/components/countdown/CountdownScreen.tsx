@@ -6,10 +6,10 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { himalayaAsset } from "@/lib/himalaya";
 
 const steps = [
-  { src: himalayaAsset("Count 3.svg"), alt: "3", width: "46%" },
-  { src: himalayaAsset("Count 2.svg"), alt: "2", width: "46%" },
-  { src: himalayaAsset("Count 1.svg"), alt: "1", width: "46%" },
-  { src: himalayaAsset("Go.svg"), alt: "Go", width: "72%" },
+  { src: himalayaAsset("Count 3.svg"), alt: "3" },
+  { src: himalayaAsset("Count 2.svg"), alt: "2" },
+  { src: himalayaAsset("Count 1.svg"), alt: "1" },
+  { src: himalayaAsset("Go.svg"), alt: "Go" },
 ];
 
 const stepMs = 1000;
@@ -64,24 +64,41 @@ export function CountdownScreen() {
         }}
       >
         <img
-          src={himalayaAsset("Count BG.svg")}
+          src={himalayaAsset("BG_04-01.svg")}
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />
 
+        <div className="absolute inset-x-[7%] top-[2.5%] z-10 flex justify-center">
+          <img
+            src={himalayaAsset("Himalaya Logo.svg")}
+            alt="Himalaya Animal Health"
+            className="w-[32%]"
+          />
+        </div>
+
         <div className="absolute inset-0 z-10 flex items-center justify-center" aria-live="assertive">
-          <AnimatePresence mode="wait">
-            <motion.img
-              key={current.alt}
-              src={current.src}
-              alt={current.alt}
-              style={{ width: current.width }}
-              initial={reduce ? false : { opacity: 1, scale: 0.55 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.45 }}
-              transition={{ duration: 0.28, ease: "easeOut" }}
+          <div className="relative w-[70%] aspect-square">
+            <img
+              src={himalayaAsset("Count BG.svg")}
+              alt=""
+              className="absolute inset-0 h-full w-full object-contain"
             />
-          </AnimatePresence>
+            <div className="absolute inset-[22%] flex items-center justify-center overflow-hidden">
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={current.alt}
+                  src={current.src}
+                  alt={current.alt}
+                  className="h-full w-full object-contain drop-shadow-[0_0.6cqh_0_rgba(0,0,0,0.18)]"
+                  initial={reduce ? false : { opacity: 1, scale: 0.55 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.25 }}
+                  transition={{ duration: 0.28, ease: "easeOut" }}
+                />
+              </AnimatePresence>
+            </div>
+          </div>
         </div>
       </section>
     </main>
