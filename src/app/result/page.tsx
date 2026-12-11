@@ -111,7 +111,7 @@ export default function ResultPage() {
           <div className="absolute inset-0 z-50 flex items-center justify-center bg-[#0B2A1C]/60 px-[8%] backdrop-blur-[3px]">
             <div className="w-full rounded-[2.4cqh] bg-[#FFF8EE] px-[6%] py-[3.5cqh] text-center shadow-[0_18px_40px_rgba(11,42,28,0.4)] ring-[0.35cqh] ring-[#F36C00]/4">
               <img src={prizeArt(score)} alt={prizeLabel(score)} className="mx-auto w-[72%]" />
-              <p className="mt-[2.2cqh] text-[2.8cqh] leading-tight font-black break-words text-[#F36C00]">
+              <p className="mt-[2.2cqh] text-[2.8cqh] leading-tight font-black wrap-break-words text-[#F36C00]">
                 Congratulations, {name}!
               </p>
               <p className="mt-[0.8cqh] text-[2.1cqh] font-black text-[#065553]">{prizeLabel(score)}</p>

@@ -90,7 +90,7 @@ export function RegisterScreen() {
         }}
       >
         <img
-          src={himalayaAsset("BG_02-01.svg")}
+          src={himalayaAsset("BG_02.svg")}
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />

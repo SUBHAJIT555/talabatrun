@@ -18,7 +18,7 @@ export function InstructionScreen() {
         }}
       >
         <img
-          src={himalayaAsset("BG_03-01.svg")}
+          src={himalayaAsset("BG_03.svg")}
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />

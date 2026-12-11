@@ -18,7 +18,7 @@ export function HomeScreen() {
         }}
       >
         <img
-          src={himalayaAsset("BG_01-01.svg")}
+          src={himalayaAsset("BG_01.svg")}
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />

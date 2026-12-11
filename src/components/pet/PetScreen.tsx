@@ -32,7 +32,7 @@ export function PetScreen() {
         }}
       >
         <img
-          src={himalayaAsset("BG_04-01.svg")}
+          src={himalayaAsset("BG_04.svg")}
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />
